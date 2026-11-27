@@ -53,9 +53,7 @@
 #define HAVE_OLD_DWARF2_32BIT_OFFSET 1
 
 /* Define 1 if R_IA_64_DIR32LSB is defined (might be enum value). */
-#if !defined(__sgi)	/* glibc's <elf.h> has the IA-64 relocations; IRIX's has none */
-#define HAVE_R_IA64_DIR32LSB 1
-#endif
+#define HAVE_R_IA64_DIR32LSB 1	/* on an IRIX host, irix/include/elf.h gives them */
 
 /* Define to 1 if you have the <stdint.h> header file. */
 #define HAVE_STDINT_H 1

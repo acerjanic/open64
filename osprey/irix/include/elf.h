@@ -13,8 +13,12 @@
  * n32 (32-bit ELF), so no 64-bit relocation of an IRIX object is built
  * or read through these.
  *
- * It also gives the one IA-64 relocation name libunwind's producer
- * writes (dumpelf.c), with the value the IA-64 ELF ABI gives it.
+ * It also gives the IA-64 relocation names Open64 uses, with the values
+ * the IA-64 ELF ABI (and glibc's <elf.h>) give them: the one libunwind's
+ * producer writes (dumpelf.c), and the four libdwarf's producer types its
+ * relocations with on any Linux-configured host, MIPS targets included
+ * (pro_util.h's Get_REL32_isa and the rest).  Left 0 they are R_MIPS_NONE,
+ * and cgdwarf drops every relocation of .debug_info.
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of version 2 of the GNU General Public License as
@@ -47,6 +51,12 @@ typedef struct {
 #define ELF64_R_TYPE(i)		((i) & 0xffffffff)
 #define ELF64_R_INFO(sym, type)	((((Elf64_Xword) (sym)) << 32) + (type))
 
+#ifndef R_IA64_DIR32LSB
+#define R_IA64_DIR32LSB		0x25
+#define R_IA64_DIR64LSB		0x27
+#define R_IA64_SEGREL32LSB	0x5d
+#define R_IA64_SEGREL64LSB	0x5f
+#endif
 #ifndef R_IA64_SEGREL64MSB
 #define R_IA64_SEGREL64MSB	0x5e
 #endif
