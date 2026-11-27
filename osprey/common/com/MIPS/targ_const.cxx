@@ -238,10 +238,19 @@ Check_TCON ( TCON *tc )
     case MTYPE_U1:
     case MTYPE_U2:
     case MTYPE_U4:
-    case MTYPE_F4:
      Is_True ( (TCON_v1(*tc)|TCON_v2(*tc)|TCON_v3(*tc)) == 0,
 	       ("High order word of %s TCON non zero %x",
 		Mtype_Name(TCON_ty(*tc)), TCON_v1(*tc)) );
+     break;
+    case MTYPE_F4:
+     /* an F4 sits in vals.fval, the union's first 4 bytes: the low word
+	v0 on a little-endian host, but v1 on a big-endian one (v1 comes
+	first there), so the other word is the one that must be zero */
+     Is_True ( ((HOST_IS_LITTLE_ENDIAN ? TCON_v1(*tc) : TCON_v0(*tc))
+		|TCON_v2(*tc)|TCON_v3(*tc)) == 0,
+	       ("High order word of %s TCON non zero %x",
+		Mtype_Name(TCON_ty(*tc)),
+		HOST_IS_LITTLE_ENDIAN ? TCON_v1(*tc) : TCON_v0(*tc)) );
      break;
     case MTYPE_I8:
     case MTYPE_U8:
