@@ -88,6 +88,14 @@ static char *defs_rcs_id = "$Source: /home/bos/bk/kpro64-pending/common/com/SCCS
 #include <stddef.h>
 #include <string.h>
 #include <bstring.h>	/* for bzero */
+/* BZERO and BCOPY come from the Linux stand-in for <bstring.h>; IRIX's
+   own <bstring.h> declares bzero and bcopy but not these macros */
+#ifndef BZERO
+#define BZERO(p,n) memset(p,0,n)
+#endif
+#ifndef BCOPY
+#define BCOPY(s,d,n) memcpy(d,s,n)
+#endif
 
 #ifndef __STDC_CONSTANT_MACROS
 #define __STDC_CONSTANT_MACROS
