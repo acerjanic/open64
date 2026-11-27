@@ -93,6 +93,11 @@ extern int _leb128_signed_decode32(char* /*data*/, __int32_t* /*value*/);
 #else
 
 #include <sys/types.h>
+#if defined(__sgi) && !defined(_IRIX_HOST_U_INT64_T)
+#define _IRIX_HOST_U_INT64_T
+/* IRIX's <sys/types.h> has u_int8_t to u_int32_t but no u_int64_t */
+typedef __uint64_t u_int64_t;
+#endif
 
 extern int _leb128_unsigned_encode64(u_int64_t /*number*/, char* /*buffer*/);
 extern int _leb128_signed_encode64(int64_t /*number*/, char* /*buffer*/);

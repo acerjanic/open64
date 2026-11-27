@@ -40,6 +40,10 @@
 #include <strings.h>
 #include <sys/unwindP.h>
 #include "unwind_producer.h"
+#if defined(__sgi)
+/* glibc's <sys/types.h> has __uint8_t; IRIX's <sgidefs.h> starts at 32 bits */
+typedef unsigned char __uint8_t;
+#endif
 
 
 /* translate reg enumeration to a,b,reg tuple */

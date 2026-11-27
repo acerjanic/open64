@@ -44,7 +44,7 @@
 #endif /* __MINGW32__ */
 
 #if defined(__GNUC__)
-#ifdef __MINGW32__
+#if defined(__MINGW32__) || defined(__sgi)	/* IRIX has no u_int64_t */
 typedef uint64_t	FB_offset;
 typedef uint64_t	FB_xword;
 typedef uint32_t	FB_word;
