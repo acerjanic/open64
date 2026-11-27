@@ -280,7 +280,7 @@ static char *config_rcs_id = "$Source: common/com/SCCS/s.config.h $ $Revision: 1
 #endif
 #elif defined(BUILD_OS_DARWIN) || defined(__CYGWIN__) || defined(__APPLE__)
 #include <machine/endian.h>	/* for BIG_ENDIAN, LITTLE_ENDIAN */
-#elif !(defined(__linux__))
+#elif !(defined(__linux__)) || defined(__sgi)	/* IRIX: no <endian.h> */
 #include <sys/endian.h>		/* for BIG_ENDIAN, LITTLE_ENDIAN */
 #else
 #include <endian.h>		/* for BIG_ENDIAN, LITTLE_ENDIAN */
