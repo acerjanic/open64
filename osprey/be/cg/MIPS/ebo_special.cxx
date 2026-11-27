@@ -251,7 +251,10 @@ Expand_Extract_Bits (TYPE_ID rtype, TYPE_ID desc, UINT bit_offset, UINT bit_size
                   TN *tgt_tn, TN *src_tn, OPS *ops)
 {
   TN *tmp1_tn = tgt_tn;
-  UINT pos = (Target_Byte_Sex != Host_Byte_Sex)
+  /* EXTRACT_BITS counts from the other end on a big-endian target, not
+     when target and host differ (as on the little-endian hosts this was
+     written on): Iridium's Open64 step 5, a big-endian IRIX host */
+  UINT pos = (Target_Byte_Sex == BIG_ENDIAN)
              ? MTYPE_bit_size(desc)-bit_offset-bit_size : bit_offset;
   if (pos == 0 && bit_size <= 16 && ! MTYPE_signed(rtype)) {
     Build_OP(TOP_andi, tgt_tn, src_tn,
