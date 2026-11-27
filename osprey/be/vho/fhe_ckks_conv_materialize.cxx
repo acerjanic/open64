@@ -40,6 +40,14 @@
 #include "strtab.h"
 #include "symtab.h"
 
+#if defined(__sgi) && !defined(isfinite)
+/* SGUG-RSE's fixed <internal/math_core.h> declares a global isfinite for
+   C++ that no IRIX library defines (its inline one is std::isfinite), and
+   IRIX's rld refuses a program with that unresolved; the compiler's own
+   is what glibc's macro gives on Linux */
+#define isfinite(x) __builtin_isfinite(x)
+#endif
+
 namespace {
 
 struct Plain_Asset {
