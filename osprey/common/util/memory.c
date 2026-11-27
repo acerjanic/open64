@@ -1031,8 +1031,10 @@ void
 MEM_Trace(void)
 {
 #ifdef Is_True_On
-/* need linux malloc or -lmalloc on irix to use mallinfo; none on Darwin */
-#if defined(linux) || defined(MEM_STATS)
+/* need linux malloc or -lmalloc on irix to use mallinfo; none on Darwin;
+   an IRIX host built in the Linux configuration has linux defined, but
+   its libc has no mallinfo (libmalloc's would replace malloc) */
+#if (defined(linux) && !defined(__sgi)) || defined(MEM_STATS)
   MEM_POOL *pool;
   struct    mallinfo mi = mallinfo();
   UINT64    used_total = 0;
