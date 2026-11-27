@@ -48,7 +48,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 /* #undef __LIBELF64_LINUX */
 
 /* Define if you want symbol versioning (and your system supports it) */
+#if defined(__sgi)
+/* IRIX's <elf.h> has no GNU symbol versions (Verdef, Verneed, SHT_GNU_*) */
+#define __LIBELF_SYMBOL_VERSIONS 0
+#else
 #define __LIBELF_SYMBOL_VERSIONS 1
+#endif
 
 /* Define to a 64-bit signed integer type if one exists */
 #define __libelf_i64_t long long
