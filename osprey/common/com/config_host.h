@@ -86,6 +86,15 @@ static char *config_host_rcs_id = "$Source$ $Revision$";
 /* unix systems should have endian.h */
 #ifdef __APPLE__
 #include <machine/endian.h>
+#elif defined(__sgi)
+/* IRIX has no <endian.h>; <sys/endian.h> gives _BYTE_ORDER and
+   _BIG_ENDIAN whatever the API level (BYTE_ORDER only with _SGIAPI) */
+#include <sys/endian.h>
+#if !defined(__BYTE_ORDER) && defined(_BYTE_ORDER)
+#define __BYTE_ORDER _BYTE_ORDER
+#define __BIG_ENDIAN _BIG_ENDIAN
+#define __LITTLE_ENDIAN _LITTLE_ENDIAN
+#endif
 #else
 #include <endian.h>
 #endif
