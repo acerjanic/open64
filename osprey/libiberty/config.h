@@ -40,8 +40,9 @@
 /* Define vfork as fork if vfork does not work.  */
 /* #undef vfork */
 
-/* Define to `unsigned long' if <sys/types.h> doesn't define.  */
-#ifndef __APPLE__
+/* Define to `unsigned long' if <sys/types.h> doesn't define.  IRIX's
+   <sys/types.h> does (as unsigned long int). */
+#if !defined(__APPLE__) && !defined(__sgi)
 #define uintptr_t unsigned long
 #endif
 
