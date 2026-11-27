@@ -86,6 +86,18 @@
 #if (__GNUC__==2)
 extern "C" char *strsignal (int __sig);
 #endif
+#if defined(__sgi)
+/* IRIX's libc has no strsignal and its headers no signal names: the
+   number is what the message can give */
+#include <stdio.h>
+static char *
+strsignal (int sig)
+{
+  static char buf[32];
+  sprintf (buf, "signal %d", sig);
+  return buf;
+}
+#endif
 #include <ctype.h>
 
 #if defined(IRIX) 
