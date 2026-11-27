@@ -96,6 +96,11 @@ static char *defs_rcs_id = "$Source: /home/bos/bk/kpro64-pending/common/com/SCCS
 #ifndef BCOPY
 #define BCOPY(s,d,n) memcpy(d,s,n)
 #endif
+#if defined(__sgi)
+/* glibc's <stdlib.h> declares alloca; IRIX declares it only in
+   <alloca.h> (there it is the compiler's built-in) */
+#include <alloca.h>
+#endif
 
 #ifndef __STDC_CONSTANT_MACROS
 #define __STDC_CONSTANT_MACROS
