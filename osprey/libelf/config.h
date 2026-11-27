@@ -35,7 +35,8 @@
 #if defined(BUILD_OS_DARWIN)
 #undef HAVE_GETTEXT
 #else /* defined(BUILD_OS_DARWIN) */
-#if !defined(__CYGWIN__) && !defined(__MINGW32__) && !defined(__APPLE__)
+#if !defined(__CYGWIN__) && !defined(__MINGW32__) && !defined(__APPLE__) && !defined(__sgi)
+/* IRIX's libc has catgets but no gettext (no <libintl.h>) */
 #define HAVE_GETTEXT 1
 #endif
 #endif /* defined(BUILD_OS_DARWIN) */
