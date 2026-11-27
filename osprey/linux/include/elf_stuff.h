@@ -321,6 +321,7 @@ typedef unsigned char Elf64_Byte;
 #define ELF32_FSZ_OFF	4
 #define ELF32_FSZ_SWORD	4
 #define ELF32_FSZ_WORD	4
+#ifndef __sgi /* IRIX's own <elf.h> declares these */
 
 /* Content kind -- valid for ELF-32 and ELF-64: */
 typedef enum {
@@ -343,6 +344,7 @@ typedef enum {
     CK_STUBS	= 0x3d	    /* Text in range is stub code. ULEB */
 } Elf_MIPS_Content_Kind;
 
+#endif /* !__sgi */
 /*
  * 	Elf_Options.kind		Options descriptor kinds
  */
@@ -537,12 +539,14 @@ typedef struct {
 
 #if defined(__MIPS_AND_IA64_ELF_H)
 /* Values for the r_ssym field: */
+#ifndef __sgi /* IRIX's own <elf.h> declares these */
 typedef enum {
     RSS_UNDEF	= 0,	/* Undefined */
     RSS_GP	= 1,	/* Context pointer (gp) value */
     RSS_GP0	= 2,	/* gp value used to create object being relocated */
     RSS_LOC	= 3	/* Address of location being relocated */
 } Elf64_Rel_Ssym;
+#endif /* !__sgi */
 #else
 /* I have seen two different definitions of the Elf64_Rel and
    Elf64_Rela structures, so we'll leave them out until Novell (or
@@ -1166,6 +1170,7 @@ enum {
 #define SHN_MIPS_LUNDEFINED	SHN_IRIX_LUNDEFINED
 
 
+#ifndef __sgi /* IRIX's own <elf.h> declares these */
 /* Event kind -- valid for ELF-32 and ELF-64: */
 typedef enum {
     EK_NULL = 0x00,	    /* No valid information */
@@ -1278,6 +1283,7 @@ typedef enum {
 
 } Elf_MIPS_Event_Kind;
 typedef	Elf_MIPS_Event_Kind Elf_Event_Kind;
+#endif /* !__sgi */
 
 /* The following defines list the various types of operands that are 
  * supported with the EK_DEF event kind.
@@ -1302,6 +1308,7 @@ typedef	Elf_MIPS_Event_Kind Elf_Event_Kind;
 
 #define R_MIPS_GPREL		7
 
+#ifndef __sgi /* IRIX's own <elf.h> declares these */
 typedef struct {
     Elf64_Word symbol;		/* symbol table index of subprogram, or 0 */
     Elf64_Half attrs;		/* Attributes: See list below */
@@ -1310,6 +1317,7 @@ typedef struct {
 } Elf_Ifd;
 
 typedef Elf_Ifd Elf_Interface_Descriptor;  /* for compatibility */
+#endif /* !__sgi */
 
 /* Flags that can be set in the 'attrs' field of Elf_Interface_Descriptor */
 #define SA_PROTOTYPED	0x8000	/* Does def or ref have prototype ? */
