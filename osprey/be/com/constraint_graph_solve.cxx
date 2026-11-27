@@ -31,6 +31,13 @@
 #include "opt_sys.h"
 #include "tracing.h"
 
+#if defined(__sgi) && defined(_S)
+/* IRIX's <internal/ctype_core.h> defines _S (the spacing class bit) as a
+   macro; SCCDetection names a member _S, and this file classifies no
+   characters */
+#undef _S
+#endif
+
 double ConstraintGraphSolve::totalTime       = 0.0;
 UINT32 ConstraintGraphSolve::totalIterCount  = 0;
 UINT32 ConstraintGraphSolve::totalCopyCount  = 0;
