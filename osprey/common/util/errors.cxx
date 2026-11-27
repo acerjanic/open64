@@ -109,7 +109,7 @@ extern "C" {
 #include <sys/syssgi.h>
 #endif
 
-#if defined(KEY) && defined(linux)
+#if defined(KEY) && defined(linux) && !defined(__sgi)
 #include <execinfo.h>
 #endif
 
@@ -313,7 +313,7 @@ static void fputs_fuzz(FILE* fp, const char* str, int style)
 
 static void dump_backtrace(FILE *fp = stderr, size_t start_frame = 1)
 {
-#if defined(KEY) && defined(linux) /* "backtrace" is unique to GNU/Linux libc */
+#if defined(KEY) && defined(linux) && !defined(__sgi) /* "backtrace" is unique to GNU/Linux libc */
     const int nframes = 32;
     void *buf[nframes];
     char **strings;
