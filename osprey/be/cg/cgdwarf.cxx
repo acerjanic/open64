@@ -3221,7 +3221,9 @@ namespace {
       case 1:
       	  value = loc[0];
       	  break;
-#ifdef TARG_IA64
+#if defined(TARG_IA64) || defined(__mips)
+      /* a MIPS host (IRIX n32, step 5) traps a misaligned word load, and
+	 the buffer's fields are not aligned: copy them */
       case 4:
 	  UINT32 buf32;
 	  memcpy(&buf32, loc, sizeof(buf32));
