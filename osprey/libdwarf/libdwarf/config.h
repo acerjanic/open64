@@ -126,3 +126,10 @@
 /* Define to 1 if your processor stores words with the most significant byte
    first (like Motorola and SPARC, unlike Intel and VAX). */
 /* #undef WORDS_BIGENDIAN */
+/* This config.h was generated on a little-endian host.  A big-endian host
+   (IRIX n32, the Open64 lane's step 5) stores the most significant byte
+   first, so WRITE_UNALIGNED must take a narrower field from the end of a
+   wider source, and pro_init.c's byte swapping is chosen by it. */
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define WORDS_BIGENDIAN 1
+#endif
