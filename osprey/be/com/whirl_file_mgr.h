@@ -39,6 +39,17 @@
 
 using __gnu_cxx::hash_map;
 
+// The key of _mapping is 64 bits.  On an LP64 host uint64_t is unsigned
+// long, which g++'s pre-standard hash_map hashes; on an ILP32 host
+// (IRIX n32) it is unsigned long long, which it does not.  This is the
+// identity where size_t has 64 bits, as hash<unsigned long> is, and
+// folds the high half in where it has 32.
+struct WHIRL_FILE_MGR_hash_uint64 {
+  size_t operator()(uint64_t k) const {
+    return sizeof(size_t) < sizeof(uint64_t) ? (size_t)(k ^ (k >> 32)) : (size_t)k;
+  }
+};
+
 class WHIRL_FILE_MANAGER;
 
 class LD_PLUGIN_OPTIONS {
@@ -402,7 +413,7 @@ private:
   std::vector<char*>           _args;    /* arguments */
   std::vector<char*>           _libs;    /* libraries */
   std::vector<WHIRL_FILE_INFO> _files;
-  hash_map<uint64_t, uint64_t> _mapping; /* extern symbol mapping */
+  hash_map<uint64_t, uint64_t, WHIRL_FILE_MGR_hash_uint64> _mapping; /* extern symbol mapping */
   FILE_TABLE                   _file_table; /* global file table */
   FILE_MAP                     _file_map;   /* helper map to create file table */
   RULESET_TABLE                _ruleset_table;  /* ruleset table */
@@ -626,7 +637,7 @@ public:
   {
     UINT32 ref_st = ST_IDX_index(ref_st_idx);
     uint64_t key = Encode_file_st(ref_file, ref_st);
-    hash_map<uint64_t, uint64_t>::const_iterator it = _mapping.find(key);
+    hash_map<uint64_t, uint64_t, WHIRL_FILE_MGR_hash_uint64>::const_iterator it = _mapping.find(key);
     if (it == _mapping.end())
       return FALSE;
     UINT32 def_st; 
