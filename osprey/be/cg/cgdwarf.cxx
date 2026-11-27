@@ -3228,11 +3228,19 @@ namespace {
 	  UINT32 buf32;
 	  memcpy(&buf32, loc, sizeof(buf32));
 	  value = buf32;
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+	  /* em_dwarf.cxx has the producer write little-endian on a
+	     big-endian host, as on x86: read the field in that order */
+	  value = __builtin_bswap32(buf32);
+#endif
       	  break;
       case 8:
 	  UINT64 buf64;
 	  memcpy(&buf64, loc, sizeof(buf64));
 	  value = buf64;
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+	  value = __builtin_bswap64(buf64);
+#endif
       	  break;
 #else
       case 4:
