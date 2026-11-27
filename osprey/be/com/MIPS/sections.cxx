@@ -44,6 +44,10 @@
 #ifdef SHF_IA_64_SHORT
 #undef SHF_IA_64_SHORT
 #define SHF_IA_64_SHORT	SHF_MIPS_GPREL
+#elif defined(__sgi)
+/* glibc's <elf.h> defines SHF_IA_64_SHORT, which is remapped above;
+   IRIX's does not, and the remapped value is the same */
+#define SHF_IA_64_SHORT	SHF_MIPS_GPREL
 #endif
 #define INST_BYTES 16
 
