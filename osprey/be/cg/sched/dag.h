@@ -315,7 +315,7 @@ private:
     mINT32 Get_Table_Index(OP* op);
     mINT32 Get_Table_Index(BB* bb);
     mINT32 Get_Table_Index(TN* tn);
-    BOOL Is_Control_Speculative (OP* pred, OP* succ);
+    BOOL Is_Control_Speculative (OP* pred, OP* succ) O64_IRIX_UNBUILT;
     OPs& Get_Def_Use_OPs    (OP *op, UINT8 res, CG_DEP_KIND arc_kind);
     void Set_Def_Use_OPs    (OP *op);
     mUINT16 OP_To_Gid             (OP* op);
@@ -327,7 +327,7 @@ private:
     void Update_Max_BB_id(BB* bb);
     BS* Union_Of_Preds(BB* bb);
     BS* Union_Of_Succs(BB* bb);
-    void Get_Define_OPs(OP *op, UINT8 res, CG_DEP_KIND arc_kind);
+    void Get_Define_OPs(OP *op, UINT8 res, CG_DEP_KIND arc_kind) O64_IRIX_UNBUILT;
     void Compute_Defs_Uses_In (BB* bb);
     void Compute_OPs_In     (BB* bb);
     void Build_Reg_Arcs     (OP* op);
@@ -363,7 +363,7 @@ public:
 
 
 INT16 get_opnd_idx (OP *op , TN* tn) ;
-void adjust_reganti_latency (ARC *arc) ;
+void adjust_reganti_latency (ARC *arc) O64_IRIX_UNBUILT;
 void adjust_reganti_latency (BB *bb) ;
 
 #endif

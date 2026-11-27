@@ -50,8 +50,8 @@ using namespace __gnu_cxx;
 
 // VCG helper utilities
 #include <sstream>
-extern void help_image_op(std::stringstream &ss, OP *op, INT indent);
-extern void help_image_stmt(std::stringstream &ss, OP * op, INT indent);
+extern void help_image_op(std::stringstream &ss, OP *op, INT indent) O64_IRIX_UNBUILT;
+extern void help_image_stmt(std::stringstream &ss, OP * op, INT indent) O64_IRIX_UNBUILT;
 
 namespace CFG_UTIL {
 //===================================================================

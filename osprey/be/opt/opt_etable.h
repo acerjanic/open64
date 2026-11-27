@@ -2209,7 +2209,7 @@ public:
 				    INT      whichkid);
 
   // used by VSA
-  void            VSA_bottom_up_stmt(STMTREP *stmt);
+  void            VSA_bottom_up_stmt(STMTREP *stmt) O64_IRIX_UNBUILT;
   void            VSA_bottom_up_cr(STMTREP *stmt,
 				   INT      stmt_kid_num,
 				   CODEREP *cr,
