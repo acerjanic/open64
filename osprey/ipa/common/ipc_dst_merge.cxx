@@ -214,6 +214,11 @@ void construct_transitive_closure(dst_hash_map& M)
 
 static void global_file_index_update(mUINT64& srcpos, incl_name_map_t& fn_map)
 {
+  // File 0 is no file (DWARF's convention): a subprogram entry written
+  // without -g by a front end that keeps no file table for it, as
+  // Iridium's EDG front end does for C, has no position to map.
+  if (SRCPOS_filenum(srcpos) == 0)
+    return;
   UINT32 mapped_fn = fn_map[SRCPOS_filenum(srcpos)];
 
   FmtAssert(mapped_fn != 0,
