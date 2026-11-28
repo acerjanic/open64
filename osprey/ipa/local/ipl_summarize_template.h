@@ -1055,6 +1055,22 @@ template <PROGRAM program>
 void
 SUMMARIZE<program>::Process_eh_region (WN * wn)
 {
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+    // IRIX: the regions are MIPSpro's, as its front ends (fecc, and
+    // Iridium's EDG front end) write them.  An EH_REGION_SUPP table is a
+    // block of records holding symbol addresses (SYMOFF: a destructor,
+    // a type_info, the anonymous routine), integers and labels, not the
+    // landing pad and typeinfo-index list below; a mask, guard or
+    // exception-specification region has an empty pragma block and a
+    // one-record table.  Its symbols are summarized as every local
+    // INITO's are (search_for_symoff_initv), so there is no index here
+    // to replace.
+    if (WN_ereg_supp (wn))
+      FmtAssert (INITO_val (WN_ereg_supp (wn)) &&
+                 INITV_kind (INITO_val (WN_ereg_supp (wn))) == INITVKIND_BLOCK,
+                 ("An EH region's table is not MIPSpro's"));
+    return;
+#endif
     // !empty => try-region without any symbol worth summarizing.
     if (!WN_ereg_supp (wn) || !WN_block_empty (WN_region_pragmas (wn)))
     	return;
