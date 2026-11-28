@@ -54,7 +54,11 @@
 #include <sys/types.h> 
 
 #ifdef KEY
+#if defined(__sgi)
+#include <limits.h>	/* IRIX has no <linux/limits.h>; PATH_MAX is here */
+#else
 #include <linux/limits.h>
+#endif
 #endif
 
 #include "defs.h"
