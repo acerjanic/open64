@@ -41,6 +41,13 @@
 #include "ipa_chg.h"
 #include "demangle.h"
 
+#if defined(__sgi) && defined(_S)
+/* IRIX's <internal/ctype_core.h> defines _S (the spacing class bit) as a
+   macro; the SCC detection here names a member _S, and this file
+   classifies no characters */
+#undef _S
+#endif
+
 IPA_NystromAliasAnalyzer *IPA_NystromAliasAnalyzer::_ipa_naa = NULL;
 
 // Performs cycle detection within the call graph.  The
