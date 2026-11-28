@@ -39,6 +39,9 @@
 
 #include <stdint.h>
 #include <alloca.h>
+#if defined(__sgi)
+#include <libgen.h>	/* basename: IRIX declares it here, not in <string.h> */
+#endif
 
 #include "linker.h" // for sharable
 #include "pass1.h"			// for used_gp_area
