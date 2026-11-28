@@ -472,6 +472,10 @@ create_tmpdir ( int tracing )
 		     */
 #if defined(_DIRENT_HAVE_D_NAMLEN)
 		  if ( entryp->d_namlen > 2 )
+#elif defined(__sgi)
+		  /* IRIX's directory entry has no name length (glibc's
+		     _D_EXACT_NAMLEN): the name is NUL-terminated */
+		  if (strlen(entryp->d_name) > 2)
 #else
 		  if (_D_EXACT_NAMLEN(entryp) > 2)
 #endif
