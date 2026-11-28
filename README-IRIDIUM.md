@@ -158,3 +158,25 @@ build's assembly:
 With it, the IRIX `be` gives the x86 `be`'s assembly for all 242 of
 Iridium's test pairs (`-O0` and `-O2`). On Linux the branch builds and
 behaves as `iridium-edg-whirl-3` (the same 242 pairs, byte for byte).
+
+## The inliner and IPA (branch `iridium-step6`, Iridium's Open64 step 6)
+
+This branch is `iridium-irix-host` plus what Iridium's `-O3` (Open64's
+inliner, then `be` with LNO) and `-IPA` need on IRIX:
+- the inliner and `ipl` read MIPSpro's EH regions and `EH_REGION_SUPP`
+  tables, which Iridium's front end writes as MIPSpro's `fecc` does, and
+  on MIPS the inliner merges nothing into them (the back end links each
+  range to its enclosing one from the regions' nesting);
+- IPA's DST merge takes file 0 as no file, and merges the compile units in
+  the order the pu tree names them, not the hash order of their addresses;
+- IPA's whole-program check skips constants (their ST has no name);
+- the IRIX frame descriptions survive a register reloaded before the walk
+  has seen its save;
+- `ipa.so`, `lw_inline`, `lno.so` and the IPA linker (`osprey/cygnus`,
+  `--host=mips-sgi-irix6.5 --target=mips64-linux-gnu`) build for an IRIX
+  host (`_S`, `PATH_MAX`, `basename`, `getline`/`asprintf`, `<ctype.h>`
+  through `<inttypes.h>`, `_D_EXACT_NAMLEN`).
+Iridium runs the IPA linker for its analysis only, with its own start
+file first so that `main` is referenced, and compiles what IPA writes
+itself.  On Linux the branch gives `iridium-irix-host`'s output at `-O0`
+to `-O2`.
