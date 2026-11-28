@@ -34,6 +34,12 @@ This was written by steve chamberlain
 
 #include "bfd.h"
 #include "sysdep.h"
+#if defined(__sgi) && defined(isalpha)
+/* The scanner flex writes includes <inttypes.h> first; IRIX's includes
+   <wchar.h>, which includes <ctype.h>.  safe-ctype.h refuses ctype.h's
+   isalpha and replaces the rest of its macros itself. */
+#undef isalpha
+#endif
 #include "safe-ctype.h"
 #include "bfdlink.h"
 #include "ld.h"
