@@ -253,6 +253,13 @@ static void detect_whole_program_mode()
     BOOL no_dlopen = true;
     for (ST_IDX sts = 1; sts < ST_Table_Size(GLOBAL_SYMTAB) ; ++sts) {
         ST* cur_st = &St_Table(GLOBAL_SYMTAB,sts);
+        // A constant's ST holds its TCON index where others hold their
+        // name (the u1 union): it has no name to read.  STR_IDX is 64
+        // bits and TCON_IDX 32, so on a little-endian host the read gave
+        // the TCON index as a string offset, and on a big-endian one an
+        // offset 2^32 times it, "Invalid STR_IDX".
+        if (ST_class(cur_st) == CLASS_CONST)
+            continue;
         if (!strcmp(ST_name(cur_st), "dlopen"))
         {
             no_dlopen = false;
