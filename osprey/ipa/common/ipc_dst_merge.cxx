@@ -119,6 +119,13 @@ typedef __gnu_cxx::hash_map<DST_TYPE, idx_pair_vector,
 namespace {                     // Unnamed namespace: internal functions
                                 // used in the DST merge.
 
+// The DSTs in the order the pu tree first names them.  The map is
+// hashed by a DST's address, so walking it gives an order that depends
+// on the host's heap: the merged compile unit's name (the last unit
+// merged) came out different on a big-endian n32 host.  The merge walks
+// this list instead.
+std::vector<DST_TYPE> dst_order;
+
 // Initialize the map from DST_TYPE to vector.  For each pu,
 // enter its DST in the map (if it's not there already) and
 // enter the pu's DST_IDX in the appropriate vector.  This 
@@ -144,8 +151,10 @@ void initialize_dst_map(dst_hash_map& M, pu_info* pu)
 
     // This is necessary to prevent a memory leak: make sure that the
     // new vector is created with the correct mempool allocator.
-    if (M.find(dst) == M.end())
+    if (M.find(dst) == M.end()) {
       M.insert(std::make_pair(dst, idx_pair_vector(M.get_allocator())));
+      dst_order.push_back(dst);
+    }
     
     if( !DST_IS_NULL(PU_Info_pu_dst(pu) ))
       M[dst].push_back(idx_pair(PU_Info_pu_dst(pu), DST_INVALID_IDX));
@@ -265,11 +274,11 @@ void merge_subprograms(dst_hash_map& M, MEM_POOL* p, DST_TYPE output)
 
   DST_IDX cu_idx = DST_INVALID_IDX;
 
-  for (dst_hash_map::iterator dst_iter = M.begin();
-       dst_iter != M.end();
-       ++dst_iter) {
-    DST_TYPE src = dst_iter->first;
-    idx_pair_vector& V = dst_iter->second;
+  for (std::vector<DST_TYPE>::const_iterator o = dst_order.begin();
+       o != dst_order.end();
+       ++o) {
+    DST_TYPE src = *o;
+    idx_pair_vector& V = M[src];
 
     DST_IDX src_cu_idx = DST_get_compile_unit(src);
     Is_True( DST_IS_NULL( DST_INFO_sibling(DST_get_info(src, src_cu_idx)) ),
@@ -541,6 +550,7 @@ DST_TYPE IPC_merge_DSTs(pu_info* pu_tree, DST_TYPE gbl_dst,  MEM_POOL* p)
 
   // Get a list of the DSTs we are to merge, and the subprograms within
   // those DSTs.
+  dst_order.clear();
   initialize_dst_map(M, pu_tree);
   construct_transitive_closure(M);
 
