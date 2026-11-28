@@ -505,10 +505,22 @@ update_state (
       }
       else {
 	// if we are restoring from stack, we switched to same value rule
-
+#ifdef IRIX_FRAME
+	// IRIX: the register's state can come into a block from another
+	// (ENTRY_STATE) before this walk has seen the store that saved it,
+	// as with $gp in a PU IPA has laid out (f10-linit at -O2 -IPA);
+	// its save location is then the one its TN records, and with none
+	// there is no slot to describe.
+	ST *loc = curr_fd_to_spill_loc[fd_reg] != NULL
+	    ? curr_fd_to_spill_loc[fd_reg] : fd_to_spill_loc[fd_reg];
+	if (loc != NULL)
+	    fde = Add_Fde_Inst (fde, DW_CFA_offset, fd_to_dwarf[fd_reg],
+		Offset_from_FP (loc) / data_alignment_factor);
+#else
 	    fde = Add_Fde_Inst (fde, DW_CFA_offset, fd_to_dwarf[fd_reg], 
 	    	Offset_from_FP (curr_fd_to_spill_loc[fd_reg]) / 
 							data_alignment_factor);
+#endif
       }
     }
     else if ( current_state[fd_reg] == DS_In_Register ) {
