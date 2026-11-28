@@ -3373,3 +3373,51 @@ main (INT argc, char **argv)
 } /* main */
 
 #endif /* LD_PLUGIN_REMOVE_MAIN */
+
+#if defined(__sgi)
+/* glibc's qsort, the reference build's (x86 and the qemu loop), is a
+   top-down merge sort: it splits n into n/2 and n - n/2, sorts each half
+   and merges, taking the left element when the comparison is <= 0, so
+   equal keys keep their order.  IRIX's libc qsort is not stable, and
+   Open64 sorts keys that compare equal (GRA's spill and register
+   choices, block layout at -O2), so the IRIX be chose differently on
+   ties.  Defining qsort here, in the executable, interposes it for
+   be.so and the phases (Iridium's Open64 step 5). */
+#include <stdlib.h>
+#include <string.h>
+
+static void
+irix_host_msort(char *b, size_t n, size_t s,
+		int (*cmp)(const void *, const void *), char *t)
+{
+  if (n <= 1)
+    return;
+  size_t n1 = n / 2, n2 = n - n1;
+  char *b1 = b, *b2 = b + n1 * s, *tp = t;
+  irix_host_msort(b1, n1, s, cmp, t);
+  irix_host_msort(b2, n2, s, cmp, t);
+  while (n1 > 0 && n2 > 0) {
+    if ((*cmp)(b1, b2) <= 0) {
+      memcpy(tp, b1, s); b1 += s; --n1;
+    } else {
+      memcpy(tp, b2, s); b2 += s; --n2;
+    }
+    tp += s;
+  }
+  if (n1 > 0)
+    memcpy(tp, b1, n1 * s);
+  memcpy(b, t, (n - n2) * s);
+}
+
+extern "C" void
+qsort(void *base, size_t n, size_t s, int (*cmp)(const void *, const void *))
+{
+  if (n <= 1 || s == 0)
+    return;
+  char *t = (char *) malloc(n * s);
+  if (t == NULL)
+    abort();
+  irix_host_msort((char *) base, n, s, cmp, t);
+  free(t);
+}
+#endif /* __sgi */
