@@ -1864,7 +1864,13 @@ IPO_INLINE::Process_OPR_REGION(WN* wn, IPA_NODE* caller_node)
 		Set_INITO_val(init_idx,
 		    Symtab()->Clone_INITVs_For_EH(INITO_val(init_idx), init_idx)); 
 	    }
-#ifdef KEY
+#if defined(KEY) && !(defined(TARG_MIPS) && !defined(TARG_SL))
+// (Not on IRIX: there the regions and their EH_REGION_SUPP tables are
+// MIPSpro's, which hold symbol addresses and labels, not this
+// landing-pad and typeinfo-index list.  An inlined callee's regions nest
+// in the caller's regions in the tree, and the back end's range table
+// links each range to its enclosing one from that nesting, so nothing
+// is merged into the tables.)
 // For certain cases we don't have enclosing EH regions across a function
 // call. e.g. a function with empty specification is NOT supposed to throw,
 // so we do not enclose a call to it inside an EH region.

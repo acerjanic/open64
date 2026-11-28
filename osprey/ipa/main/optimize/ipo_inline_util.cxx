@@ -312,6 +312,35 @@ Get_enclosing_region (IPA_NODE * n, IPA_EDGE * e)
         if (WN_operator(parent) != OPR_REGION || !WN_region_is_EH(parent))
           continue;
         FmtAssert (WN_ereg_supp(parent), ("No EH information in EH region"));
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+        // IRIX: the regions are MIPSpro's, as its front ends (fecc, and
+        // Iridium's EDG front end) write them.  Every kind may have a
+        // non-empty pragma block (a try region's GOTOs to its handlers,
+        // a cleanup's destructor call), so the kind says what a region
+        // is.  A try region's EH_REGION_SUPP is an array of
+        // {{type_info, flags}, label}, one entry per handler: its label
+        // is the first handler's.  Any other EH kind (cleanup, mask,
+        // guard, exception specification) is an enclosing EH region.
+        if (WN_region_kind (parent) == REGION_KIND_TRY)
+        {
+          if (!e->Try_Label())
+          {
+            INITV_IDX entries = INITO_val (WN_ereg_supp (parent));
+            FmtAssert (INITV_kind (entries) == INITVKIND_BLOCK &&
+                       INITV_kind (INITV_blk (entries)) == INITVKIND_BLOCK,
+                       ("A try region's table is not MIPSpro's"));
+            INITV_IDX label = INITV_next (INITV_blk (INITV_blk (entries)));
+            FmtAssert (label && INITV_kind (label) == INITVKIND_LABEL,
+                       ("A try region's first handler has no label"));
+            e->Set_Try_Label (INITV_lab (label));
+          }
+        }
+        else if (!e->EH_Whirl_Node())
+          e->Set_EH_Whirl_Node (parent);
+        if (e->EH_Whirl_Node() && e->Try_Label())
+            break;
+        continue;
+#endif
         if (WN_block_empty (WN_region_pragmas (parent)))
             e->Set_EH_Whirl_Node (parent);  // enclosing EH region
         else
