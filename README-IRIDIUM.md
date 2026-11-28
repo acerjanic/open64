@@ -125,3 +125,36 @@ register left-justified, as MIPSpro passes and returns it
 (`be/cg/cio_rwtran.cxx`) keeps SGI's guard on MIPS, removing writes only
 when the trip count is known, since without it a store sunk out of a
 loop at `-O2` went through the wrong base register.
+
+## Running on IRIX (branch `iridium-irix-host`, Iridium's Open64 step 5)
+
+This branch is `iridium-edg-whirl-3` plus what it takes for `be` and its
+`-O0` to `-O2` phases (`be.so`, `cg.so`, `wopt.so`) to run on IRIX 6.5
+itself, cross-built on Linux with GCC 9.2 and SGUG-RSE's IRIX patches.
+Iridium's `tools/edg-whirl/open64/build-irix-host.sh` builds it: it
+replays this tree's Linux MIPS-target build commands for an IRIX host,
+keeping the Linux configuration (`-Dlinux`; it changes Open64's output),
+with libstdc++ and libgcc linked in statically, so each tool needs only
+IRIX's `libc`, `libm` and `libdl`.
+
+Each commit names the IRIX fact it answers. Most are headers and names
+IRIX's libc lacks or spells otherwise (byte order from `<sys/endian.h>`,
+`BZERO`/`BCOPY`, `strsignal`, `backtrace`, `alloca`, `mallinfo`,
+`isfinite`, GNU symbol versions, gettext, the generic ABI's 64-bit
+relocation records, the IA-64 relocation names libdwarf types its
+relocations with), plus weak references to the functions no MIPS phase
+defines (IRIX's `rld` resolves every symbol at load). The rest are
+host assumptions the big-endian n32 host showed, each giving the x86
+build's assembly:
+- an F4 constant's unused word, and `EXTRACT_BITS`' bit positions, by
+  byte order (`targ_const.cxx`, `wn_simp_code.h`, `ebo_special.cxx`);
+- the DWARF producer writes the x86 build's (little-endian) byte order
+  on any host, `WORDS_BIGENDIAN` where the host is big-endian, and the
+  buffer's words are copied, not loaded misaligned (`em_dwarf.cxx`,
+  libdwarf's `config.h`, `cgdwarf.cxx`);
+- `qsort` in glibc's order (a stable merge sort) in `be` on IRIX, since
+  IRIX's is not stable and the back end sorts equal keys.
+
+With it, the IRIX `be` gives the x86 `be`'s assembly for all 242 of
+Iridium's test pairs (`-O0` and `-O2`). On Linux the branch builds and
+behaves as `iridium-edg-whirl-3` (the same 242 pairs, byte for byte).
