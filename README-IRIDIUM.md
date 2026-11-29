@@ -180,3 +180,15 @@ Iridium runs the IPA linker for its analysis only, with its own start
 file first so that `main` is referenced, and compiles what IPA writes
 itself.  On Linux the branch gives `iridium-irix-host`'s output at `-O0`
 to `-O2`.
+
+Two limits, for now:
+- On MIPS the inliner and IPA inline no callee that has a try region
+  (refusal reason 41).  The inliner's return value, a PREG with no home,
+  live across an inlined try region's handler join, was not reloaded on
+  the handler's path (Iridium's `h04-ftry` at `-O3`).
+- On an IRIX host, IPA over more than one file stops with "Illegal DST
+  idx" in its transformation phase; under Linux the same links pass.
+  `ipa.so` no longer carries its own copy of `dwarf_DST_mem.cxx` (it
+  needs `be.so`, which has it), but that did not fix it.  Iridium's
+  driver refuses `-IPA` with more than one source file until the cause
+  is found.
