@@ -443,6 +443,11 @@ SUMMARIZE<INLINER>::Process_procedure (WN *w)
 	      proc->Set_exc_inline();
 	    if (WN_region_kind(w2)== REGION_KIND_TRY)
 	      proc->Set_exc_try();
+#elif defined(TARG_MIPS) && !defined(TARG_SL)
+	    // IRIX: the lightweight inliner too must know a try region
+	    // (do_inline does not inline such a callee on IRIX)
+	    if (WN_region_kind(w2)== REGION_KIND_TRY)
+	      proc->Set_exc_try();
 #endif // _LIGHTWEIGHT_INLINER
 	    break;
 

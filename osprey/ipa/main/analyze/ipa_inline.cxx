@@ -1693,6 +1693,20 @@ do_inline (IPA_EDGE *ed, IPA_NODE *caller,
 	result = FALSE;
 	reason = "exception handling code with pstatics";
 	ed->Set_reason_id (17);
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+    } else if (callee->Summary_Proc()->Has_exc_try() &&
+	       !ed->Has_Must_Inline_Attrib()) {
+	// IRIX: MIPSpro's try regions reach their handlers through the
+	// range table only.  Inlined into a caller, a value live across
+	// the try and into the code after its handler was reloaded on the
+	// try's own exit and not on the handler's (h04-ftry at -O3: the
+	// first of two inlined calls of a function try block printed the
+	// return of __free_thrown_object).  Until code generation sees that
+	// join, a callee with a try region is not inlined.
+	result = FALSE;
+	reason = "callee has a try region (MIPSpro EH)";
+	ed->Set_reason_id (41);
+#endif
     } else if ((UINT) cg->Node_Depth(callee) > IPA_Max_Depth) {
 	result = FALSE;
 	reason = "depth in call graph exceeds specified maximum";
@@ -2551,6 +2565,8 @@ const char *reason(IPA_EDGE *edge)
             return "not inlining non-tiny noreturn functions";
   case 40:
             return "not inlining __builtin_apply_args functions";
+  case 41:
+            return "callee has a try region (MIPSpro EH)";
   default:
     return "unknown reason";
   } 

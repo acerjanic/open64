@@ -1753,6 +1753,12 @@ static bool Check_Heuristic( IPA_NODE* caller,
       callee->Summary_Proc()->Has_pstatic() )
     return false;
 
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+  // IRIX: a callee with a MIPSpro try region (see ipa_inline.cxx)
+  if( callee->Summary_Proc()->Has_exc_try() )
+    return false;
+#endif
+
   if( (UINT)cg->Node_Depth(callee) > IPA_Max_Depth )
     return false;
 
@@ -3797,6 +3803,7 @@ fprintf(fp, "Reason37: formal parameter is a loop index\n");
 fprintf(fp, "Reason38: not inlining nested functions\n");
 fprintf(fp, "Reason39: not inlining non-tiny noreturn functions\n");
 fprintf(fp, "Reason40: not inlining __builtin_apply_args functions\n");
+fprintf(fp, "Reason41: callee has a try region (MIPSpro EH)\n");
 #endif
 fprintf(fp, "Reason41: non-native caller not inlining native callees\n");
 fprintf(fp, "%s", SBar);
