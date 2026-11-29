@@ -251,9 +251,13 @@ BE_COM_CXX_SRCS = \
 BE_LNO_CXX_SRCS = \
 	lwn_util.cxx \
 
+# No dwarf_DST_mem.cxx: ipa.so needs be.so, which defines it, and a second
+# copy gives ipa.so its own Current_DST.  Under IRIX's rld the two
+# copies stayed apart: IPA's per-file DST switch (IPA_NODE_CONTEXT) set
+# one while be.so's DST_idx_to_string read the other, "Illegal DST idx"
+# in every IPA link of more than one file (one file has one DST).
 COMMON_COM_CXX_SRCS = \
 	dwarf_DST.cxx  \
-	dwarf_DST_mem.cxx  \
 	dwarf_DST_producer.cxx  \
 
 IPA_SRCS = \
