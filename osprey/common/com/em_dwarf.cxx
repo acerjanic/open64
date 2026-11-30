@@ -297,12 +297,12 @@ Em_Dwarf_Begin (BOOL is_64bit, BOOL dwarf_trace, BOOL is_cplus,
   data_alignment_factor = is_64bit ? -8 : -4;
   flags = DW_DLC_WRITE | ((is_64bit) ? DW_DLC_SIZE_64 : DW_DLC_SIZE_32);
   flags |= DWARF_TARGET_FLAG;
-#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-  // No target byte order is passed, so the producer writes the host's.
-  // The reference output is a little-endian host's (x86): a big-endian
-  // host (IRIX n32, step 5) asks for that order, so its .s is the same.
-  flags |= DW_DLC_TARGET_LITTLEENDIAN;
-#endif
+  // The target's byte order, on any host: with none passed, libdwarf
+  // writes the host's, and an x86 be wrote little-endian unit lengths,
+  // offsets and data into MIPS's big-endian objects (readers stop at the
+  // first unit).  cgdwarf.cxx's vsp_get_bytes reads fields in this order.
+  flags |= (Target_Byte_Sex == BIG_ENDIAN) ? DW_DLC_TARGET_BIGENDIAN
+					    : DW_DLC_TARGET_LITTLEENDIAN;
   flags |= DW_DLC_SYMBOLIC_RELOCATIONS;
   dw_dbg = dwarf_producer_init_b (flags, setup_new_section_for_dwarf, 
 		      0, 0, &dw_error);

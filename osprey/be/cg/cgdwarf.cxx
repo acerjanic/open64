@@ -3221,35 +3221,19 @@ namespace {
       case 1:
       	  value = loc[0];
       	  break;
-#if defined(TARG_IA64) || defined(__mips)
-      /* a MIPS host (IRIX n32, step 5) traps a misaligned word load, and
-	 the buffer's fields are not aligned: copy them */
+      /* The producer writes in the target's byte order (em_dwarf.cxx),
+	 on any host: read a field byte by byte in that order.  (A MIPS
+	 host also traps a misaligned word load, and the buffer's fields
+	 are not aligned.) */
       case 4:
-	  UINT32 buf32;
-	  memcpy(&buf32, loc, sizeof(buf32));
-	  value = buf32;
-#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-	  /* em_dwarf.cxx has the producer write little-endian on a
-	     big-endian host, as on x86: read the field in that order */
-	  value = __builtin_bswap32(buf32);
-#endif
-      	  break;
       case 8:
-	  UINT64 buf64;
-	  memcpy(&buf64, loc, sizeof(buf64));
-	  value = buf64;
-#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-	  value = __builtin_bswap64(buf64);
-#endif
+	  value = 0;
+	  for (int b = 0; b < size; b++) {
+	    unsigned char c = (unsigned char)
+	      loc[Target_Byte_Sex == BIG_ENDIAN ? b : size - 1 - b];
+	    value = (value << 8) | c;
+	  }
       	  break;
-#else
-      case 4:
-      	    value =  ((UINT32_unaligned *)loc)->val;
-      	    break;
-      case 8:
-      	    value =  ((UINT64_unaligned *)loc)->val;
-      	    break;
-#endif
       default:
       	   Fail_FmtAssertion("Impossible vsp buffer vsp_get_bytes size %d",
 			(int)size);
