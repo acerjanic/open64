@@ -3638,6 +3638,9 @@ Cg_Dwarf_Output_Asm_Bytes_Sym_Relocs (FILE                 *asm_file,
   const int alignment = Use_32_Bit_Pointers ? 4 : 8;
 #endif
 
+#ifdef TARG_MIPS
+  BOOL fde_ref = FALSE;
+#endif
   Dwarf_Unsigned k = 0;
   while (k <= reloc_count) {
     // The last time thru, k == reloc_count which
@@ -3716,6 +3719,16 @@ Cg_Dwarf_Output_Asm_Bytes_Sym_Relocs (FILE                 *asm_file,
       case dwarf_drt_none:
 	break;
       case dwarf_drt_data_reloc:
+#ifdef TARG_MIPS
+	// DW_AT_MIPS_fde: the frame is not the DWARF library's own (see
+	// cgdwarf_targ.cxx), so name the FDE's label, after the offset
+	if (!strcmp(section_name, DEBUG_INFO_SECTNAME) &&
+	    !strcmp(Cg_Dwarf_Name_From_Handle(reloc_buffer[k].drd_symbol_index),
+		    DEBUG_FRAME_SECTNAME)) {
+	  fde_ref = TRUE;
+	  break;
+	}
+#endif
 	fprintf(asm_file, "\t%s\t%s", reloc_name,
 		Cg_Dwarf_Name_From_Handle(reloc_buffer[k].drd_symbol_index));
 #ifdef TARG_X8664
@@ -3933,6 +3946,16 @@ Cg_Dwarf_Output_Asm_Bytes_Sym_Relocs (FILE                 *asm_file,
       // g++). The following code will skip that 4byte if that is the case.
       if (ofst == 0 && cur_byte == 4 && strcmp(section_name, EH_FRAME_SECTNAME) == 0) 
 	fprintf(asm_file, "\t%s 0x%llx", reloc_name, (unsigned long long)ofst);
+#endif
+#ifdef TARG_MIPS
+      if (fde_ref) {
+	const char *l = Cg_Dwarf_Fde_Label(dw_dbg, ofst);
+	FmtAssert(l != NULL, ("no FDE at .debug_frame offset 0x%llx",
+			      (unsigned long long)ofst));
+	fprintf(asm_file, "\t%s\t%s", reloc_name, l);
+	ofst = 0;
+	fde_ref = FALSE;
+      }
 #endif
       if (ofst != 0) {
 #ifdef KEY

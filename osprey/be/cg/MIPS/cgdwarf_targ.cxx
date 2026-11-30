@@ -263,6 +263,29 @@ CIE_dump2asm(Dwarf_P_Cie cie)
 /*
  * header of Frame Description Entry
  */
+// The FDEs this file writes to .debug_frame, in order: the DWARF
+// library lays out a .debug_frame of its own (not written, see
+// drop_these), and its DW_AT_MIPS_fde values are offsets in that one,
+// which differ from this file's layout (the CIE's size differs).
+static INT fde_label_count = 0;
+
+// The label of the FDE that the DWARF library's FDE at OFFSET stands for
+// (the same position in the list), or NULL
+extern const char *
+Cg_Dwarf_Fde_Label (Dwarf_P_Debug dbg, Dwarf_Unsigned offset)
+{
+  static char label[32];
+  INT n = 0;
+  for (Dwarf_P_Fde f = dbg->de_frame_fdes; f != NULL; f = f->fde_next, n++) {
+    if (f->fde_unused1 == offset) {
+      if (n >= fde_label_count) return NULL;
+      sprintf(label, "$LFDE%d", n);
+      return label;
+    }
+  }
+  return NULL;
+}
+
 static void 
 FDE_dump2asm(INT low_pc, INT high_pc)
 {
@@ -272,6 +295,11 @@ FDE_dump2asm(INT low_pc, INT high_pc)
   }
 
   fprintf(Asm_File, "\t%s\t%s\n", AS_SECTION, ".debug_frame");
+  // the FDE's start, for DW_AT_MIPS_fde (Cg_Dwarf_Fde_Label; only
+  // with -g, the only time .debug_info is written)
+  if (Debug_Level > 0)
+    fprintf(Asm_File, "$LFDE%d:\n", fde_label_count);
+  fde_label_count++;
   fprintf(Asm_File, "\t%s\t$LFE%d-$LFB%d\n", AS_4BYTE, Current_PU_Count(), Current_PU_Count()); // length of FDE
   fprintf(Asm_File, "$LFB%d:\n", Current_PU_Count());
   fprintf(Asm_File, "\t%s\t$Lunwind_info_%d\n", AS_4BYTE,unw_info_pu_start_count); // CIE_pointer

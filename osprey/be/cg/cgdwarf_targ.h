@@ -80,6 +80,9 @@ extern void Check_Dwarf_Rel(const Elf64_AltRel &);
 extern void Check_Dwarf_Rela(const Elf64_AltRela &);
 extern void Check_Dwarf_Rela(const Elf32_Rela &);
 extern BOOL Is_Dwarf_Section_To_Emit(const char *name);
+#ifdef TARG_MIPS
+extern const char *Cg_Dwarf_Fde_Label (Dwarf_P_Debug dbg, Dwarf_Unsigned offset);
+#endif
 
 extern void Init_Unwind_Info (BOOL trace);
 extern void Finalize_Unwind_Info(void);

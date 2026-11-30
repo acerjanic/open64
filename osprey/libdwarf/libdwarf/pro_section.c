@@ -1197,6 +1197,9 @@ _dwarf_pro_generate_debugframe(Dwarf_P_Debug dbg, Dwarf_Error * error)
 	}
 
 #ifndef TARG_X8664
+	/* the fde's offset in this library's .debug_frame (cgdwarf
+	   maps DW_AT_MIPS_fde to the frame it writes itself) */
+	curfde->fde_unused1 = cur_off;
 	/* using fde offset, generate DW_AT_MIPS_fde attribute for the 
 	   die corresponding to this fde */
 	if (_dwarf_pro_add_AT_fde(dbg, curfde->fde_die, cur_off, error)
