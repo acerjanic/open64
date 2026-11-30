@@ -295,11 +295,8 @@ FDE_dump2asm(INT low_pc, INT high_pc)
   }
 
   fprintf(Asm_File, "\t%s\t%s\n", AS_SECTION, ".debug_frame");
-  // the FDE's start, for DW_AT_MIPS_fde (Cg_Dwarf_Fde_Label; only
-  // with -g, the only time .debug_info is written)
-  if (Debug_Level > 0)
-    fprintf(Asm_File, "$LFDE%d:\n", fde_label_count);
-  fde_label_count++;
+  // the FDE's start, for DW_AT_MIPS_fde (Cg_Dwarf_Fde_Label)
+  fprintf(Asm_File, "$LFDE%d:\n", fde_label_count++);
   fprintf(Asm_File, "\t%s\t$LFE%d-$LFB%d\n", AS_4BYTE, Current_PU_Count(), Current_PU_Count()); // length of FDE
   fprintf(Asm_File, "$LFB%d:\n", Current_PU_Count());
   fprintf(Asm_File, "\t%s\t$Lunwind_info_%d\n", AS_4BYTE,unw_info_pu_start_count); // CIE_pointer
