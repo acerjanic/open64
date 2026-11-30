@@ -2969,7 +2969,12 @@ Cg_Dwarf_Add_Line_Entry (INT code_address, SRCPOS srcpos)
 
   if (srcpos == 0 && last_srcpos == 0)
 	DevWarn("no valid srcpos at PC %d\n", code_address);
-#ifndef KEY
+#if !defined(KEY) || defined(TARG_MIPS)
+  // MIPS: no second row for the same position.  KEY's rows at the end
+  // of the preamble and at a block's first op (-g only, for gdb) repeated
+  // the function's entry row at the same address, and IRIX's dbx then
+  // put "stop in F" on F's opening line, before its arguments are
+  // stored, where cc -g's stops on the first statement.
   if (srcpos == 0 || srcpos == last_srcpos) return;
 #else
   if (srcpos == 0 || 
