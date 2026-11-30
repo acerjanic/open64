@@ -554,7 +554,10 @@ DST_mk_inlined_subroutine(ST_IDX	low_pc,    /* ptr to front-end label */
    DST_ASSOC_INFO_st_idx(DST_INLINED_SUBROUTINE_low_pc (attr)) = low_pc;
    DST_ASSOC_INFO_st_idx(DST_INLINED_SUBROUTINE_high_pc(attr)) = high_pc;
    DST_INLINED_SUBROUTINE_abstract_origin(attr) = abstract_origin;
-   DST_INLINED_SUBROUTINE_abstract_dst(attr) = abstract_dst;
+   // NULL for this DST: a pointer is the host's address, and the field
+   // is written to the .I as it is (see DST_INLINED_SUBROUTINE).
+   DST_INLINED_SUBROUTINE_abstract_dst(attr) =
+     abstract_dst == Current_DST ? NULL : abstract_dst;
    DST_INLINED_SUBROUTINE_first_child(attr) = DST_INVALID_IDX;
    DST_INLINED_SUBROUTINE_last_child(attr) = DST_INVALID_IDX;
 
@@ -767,7 +770,10 @@ DST_mk_cross_inlined_subroutine(
 
    DST_INLINED_SUBROUTINE_decl(attr) = decl;
    DST_INLINED_SUBROUTINE_abstract_origin(attr) = abstract_origin;;
-   DST_INLINED_SUBROUTINE_abstract_dst(attr) = abstract_dst;
+   // NULL for this DST: a pointer is the host's address, and the field
+   // is written to the .I as it is (see DST_INLINED_SUBROUTINE).
+   DST_INLINED_SUBROUTINE_abstract_dst(attr) =
+     abstract_dst == Current_DST ? NULL : abstract_dst;
    DST_INLINED_SUBROUTINE_first_child(attr) = DST_INVALID_IDX;
    DST_INLINED_SUBROUTINE_last_child(attr) = DST_INVALID_IDX;
 

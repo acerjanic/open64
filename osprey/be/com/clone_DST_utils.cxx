@@ -260,9 +260,11 @@ get_abstract_origin_and_dst_for_subroutine(DST_IDX concrete_instance,
                 pair = std::make_pair(file_dst, concrete_instance);
             }
             else {
+                // NULL: the abstract origin is in this DST
+                DST_TYPE a_dst = DST_INLINED_SUBROUTINE_abstract_dst(attr);
                 pair = get_abstract_origin_and_dst_for_subroutine(
                         DST_INLINED_SUBROUTINE_abstract_origin(attr), 
-                        DST_INLINED_SUBROUTINE_abstract_dst(attr));
+                        a_dst ? a_dst : file_dst);
             }
             break;
         }

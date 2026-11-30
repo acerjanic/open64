@@ -462,7 +462,10 @@ typedef struct DST_inlined_subroutine
    DST_ASSOC_INFO low_pc;	   /* Get pc value through back-end LABEL   */
    DST_ASSOC_INFO high_pc;	   /* Get pc value through back-end LABEL   */
    DST_INFO_IDX   abstract_origin; /* The abstract version of this instance */
-   DST_TYPE       abstract_dst;    /* dst where abstract_origin is located */
+   DST_TYPE       abstract_dst;    /* dst where abstract_origin is located;
+				      NULL for the DST this entry is in (a
+				      pointer is a host address, written to
+				      the file as it is) */
    DST_CHILDREN   child;           /* Formal parameters, and local scope*/
    USRCPOS	  decl;		   /* so can check if cross-file */
    DST_STR_IDX	  abstract_name;   /* "name" for cross-file matching */
