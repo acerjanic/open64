@@ -1344,6 +1344,13 @@ extern BOOL Is_Dwarf_Section_To_Emit(const char *name)
 	    return FALSE;
 	  }
 	}
+	// Without -g, no .debug_* section from the DWARF library, as the
+	// x86-64 target does (its bug 1516): .debug_frame is written apart
+	// (above), and the EH tables need it.  IRIX's dbx cannot open an
+	// executable with Open64's .debug_info, so a program built without
+	// -g must carry none.
+	if (Debug_Level < 1 && strncmp(name, ".debug_", 7) == 0)
+	  return FALSE;
         return TRUE;
 }
 
