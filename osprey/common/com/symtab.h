@@ -336,6 +336,10 @@ New_TY (TY_IDX& ty_idx)
 {
     UINT idx;
     TY& ty = Ty_tab.New_entry (idx);
+    // zeroed: TY_Init sets every field but not the padding after
+    // flags_ext, and the table is written to the .B/.I as it is (the
+    // padding held the host's heap data)
+    BZERO (&ty, sizeof(TY));
     ty_idx = make_TY_IDX (idx);
     return ty;
 }
