@@ -2650,7 +2650,13 @@ Mark_CU_begin_end(Dwarf_P_Die cu_die, Dwarf_Unsigned low_pc, Dwarf_Unsigned high
 void Cg_Dwarf_Finish (pSCNINFO text_scninfo)
 {
   if (Disable_DST) return;
+#ifndef TARG_MIPS
   Mark_CU_begin_end(CGD_enclosing_proc[GLOBAL_LEVEL], cu_text_begin, cu_text_end);
+#endif
+  // MIPS: no pc range on the compile unit, as SGI's cc -g writes none.
+  // cu_text_begin and cu_text_end are the first and the last PU's in
+  // the order they are compiled, not in address order: d1's ended at
+  // the second of three functions.
   Traverse_Extra_DST();	/* do final pass for any info not emitted yet */
 }
 
