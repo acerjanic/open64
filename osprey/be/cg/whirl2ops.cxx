@@ -4382,8 +4382,12 @@ Get_WN_Label (WN *wn, BOOL *is_non_local_label)
 		label_prefix = LABEL_PREFIX "t";
 	}
   }
-  else if (isdigit(LABEL_name(label)[0])) {
-	// prefix with .L so .s file will be legal,
+  else if (!LABEL_target_of_goto_outer_block(label)) {
+	// a named label (a source label, as our EDG-to-WHIRL front end
+	// keeps it): prefix with .L, so that the .s file is legal when the
+	// name starts with a digit, and add the PU and the label's index,
+	// so that two functions' labels of one name ("out:") are two
+	// symbols for the assembler (Iridium, the Open64 lane's step 8)
 	label_prefix = LABEL_PREFIX;
   }
   if (label_prefix != NULL) {
