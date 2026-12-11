@@ -321,6 +321,8 @@ struct EH_RANGE {
   INT32		key;		// for sorting
   INT32		adjustment;	// to adjust parents after compression
   bool		has_call;	// ranges without calls get deleted
+  bool		synthetic;	// a guard made here for a mask without one
+  INT32		synth_guard;	// a mask's synthetic guard (index), or -1
 
 // constructor
   EH_RANGE(RID * x):
@@ -334,7 +336,9 @@ struct EH_RANGE {
     id(this),
     key(0),
     adjustment(0),
-    has_call(false) {}
+    has_call(false),
+    synthetic(false),
+    synth_guard(-1) {}
 };
 
 /* an EH_RANGE_LIST is essentially just a vector of EH_RANGE.  We
@@ -465,6 +469,77 @@ struct SET_PARENT {
   }
 };
 
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+/* IRIX: a mask range needs a guard range as its elder sibling (see
+ * EH_Set_Start_Label).  MIPSpro's front ends write an empty guard
+ * REGION before each mask REGION, but the global optimizer can drop
+ * one: when a branch to the empty guard is retargeted past it, the
+ * guard's blocks are unreachable and CFG::Process_not_reached deletes
+ * them (its RID can stay, so its range is there but never gets
+ * labels).  So every mask gets a spare guard here, sharing the mask's
+ * RID and table entry.  When EH_Set_Start_Label finds no guard just
+ * before the mask, it opens and closes the spare there, where the
+ * dropped one was; an unused spare has no labels and no call, and
+ * EH_Prune_Range_List removes it.
+ */
+static BOOL Is_Range_Descendant(const EH_RANGE *r, const EH_RANGE *anc)
+{
+  for (const EH_RANGE *p = r->parent; p != NULL; p = p->parent)
+    if (p == anc) return TRUE;
+  return FALSE;
+}
+
+static void Add_Missing_Guards(void)
+{
+  size_t n = range_list.size();
+  std::vector<size_t> need;	// indices of the masks
+  std::vector<size_t> at;	// where each one's guard goes
+  for (size_t i = 0; i < n; i++) {
+    EH_RANGE *m = &range_list[i];
+    if (m->kind != ehk_mask) continue;
+    // post-order: m's descendants come just before m; its spare goes
+    // in front of them
+    size_t j = i;
+    while (j > 0 && Is_Range_Descendant(&range_list[j - 1], m)) j--;
+    need.push_back(i);
+    at.push_back(j);
+  }
+  if (need.empty()) return;
+
+  // in order of position (a nested mask's guard can come later)
+  std::vector<std::pair<size_t, size_t> > ins;	// (position, mask)
+  for (size_t k = 0; k < need.size(); k++)
+    ins.push_back(std::make_pair(at[k], need[k]));
+  std::stable_sort(ins.begin(), ins.end());
+
+  std::vector<EH_RANGE> old;
+  for (size_t i = 0; i < n; i++) old.push_back(range_list[i]);
+  range_list.clear();
+  std::vector<INT32> guard_index(n, -1), new_index(n, -1);
+  size_t k = 0;
+  for (size_t i = 0; i < n; i++) {
+    for (; k < ins.size() && ins[k].first == i; k++) {
+      EH_RANGE g(old[ins[k].second].rid);
+      g.kind = ehk_guard;
+      g.synthetic = true;
+      guard_index[ins[k].second] = (INT32) range_list.size();
+      range_list.add_range(g);
+    }
+    new_index[i] = (INT32) range_list.size();
+    range_list.add_range(old[i]);
+  }
+  for (size_t i = 0; i < n; i++)
+    range_list[new_index[i]].synth_guard = guard_index[i];
+  // the RIDs point at the ranges again (a mask's own range last, so
+  // its RID keeps it), and the parents are set again
+  for (EH_RANGE_LIST::iterator p = range_list.begin(); p != range_list.end(); p++) {
+    p->parent = NULL;
+    RID_eh_range_ptr(p->rid) = &(*p);
+  }
+  std::for_each(range_list.begin(), range_list.end(), SET_PARENT());
+}
+#endif
+
 /* EH_Generate_Range_List does a post-order RID walk to create
  * the range list, then iterates over the range list to set the
  * parent fields.
@@ -496,6 +571,10 @@ EH_Generate_Range_List(WN * pu)
 #endif
 
   std::for_each(list_first, list_last, SET_PARENT());
+
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+  Add_Missing_Guards();
+#endif
 }
 
 
@@ -517,7 +596,7 @@ struct IS_SIB_RANGE {
   const EH_RANGE* me;
   IS_SIB_RANGE(const EH_RANGE * x): me(x) {}
   bool operator()(const EH_RANGE& r) const {
-    return (r.rid != me->rid)       &&
+    return (r.rid != me->rid || r.synthetic) &&
            (r.parent == me->parent) &&
            (r.end_label != (LABEL_IDX)NULL);
   }
@@ -564,6 +643,24 @@ EH_Set_Start_Label(EH_RANGE* p)
   // for optimization of EH implementation
   if (!EH_Has_Landing_Pad (p) && PU_is_mainpu (Get_Current_PU ()))
     return;
+#endif
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+  // no guard just before this mask (the optimizer dropped it): its
+  // spare (Add_Missing_Guards) starts where a guard would and ends
+  // here, just before the mask
+  if (p->kind == ehk_mask && p->synth_guard >= 0) {
+    EH_RANGE *g = &range_list[p->synth_guard];
+    p->synth_guard = -1;
+    EH_RANGE_LIST::reverse_iterator rfirst = range_list.rbegin();
+    while (&(*rfirst) != p)
+      rfirst++;
+    EH_RANGE_LIST::reverse_iterator riter =
+      std::find_if(rfirst, range_list.rend(), IS_SIB_RANGE(p));
+    if (riter == range_list.rend() || riter->kind != ehk_guard) {
+      EH_Set_Start_Label(g);
+      EH_Set_End_Label(g);
+    }
+  }
 #endif
   if (p->kind == ehk_guard) {
 #ifdef KEY
