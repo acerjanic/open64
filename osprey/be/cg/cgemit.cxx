@@ -1800,6 +1800,15 @@ static void r_assemble_list (
   const char *result[ISA_OPERAND_max_results];
 #endif
   const char *opnd[ISA_OPERAND_max_operands];
+  // Each string's offset in buf: buf can grow (and move) while later
+  // operands are written, as a symbol of thousands of characters makes
+  // it do, so the pointers are taken only once every string is in.
+#ifdef TARG_X8664
+  INT result_start[ISA_OPERAND_max_results+1];
+#else
+  INT result_start[ISA_OPERAND_max_results];
+#endif
+  INT opnd_start[ISA_OPERAND_max_operands];
   vstring buf = vstr_begin(LBUF_LEN);
   INT i;
   INT lc = 0;
@@ -1907,7 +1916,7 @@ static void r_assemble_list (
     }
     // need end-of-string between each operand
     buf = vstr_append(buf, '\0');
-    opnd[i] = vstr_str(buf)+start;
+    opnd_start[i] = start;
   }
 
   for (i = 0; i < OP_results(op); i++) {
@@ -1940,8 +1949,12 @@ static void r_assemble_list (
     }
     buf = vstr_concat(buf, rname);
     buf = vstr_append(buf, '\0');	// increment vstr length
-    result[i] = vstr_str(buf)+start;
+    result_start[i] = start;
   }
+  for (i = 0; i < OP_opnds(op); i++)
+    opnd[i] = vstr_str(buf)+opnd_start[i];
+  for (i = 0; i < OP_results(op); i++)
+    result[i] = vstr_str(buf)+result_start[i];
 
   fputc ('\t', Asm_File);
 #ifdef TARG_X8664
