@@ -11825,9 +11825,21 @@ static WN *lower_call(WN *block, WN *tree, LOWER_ACTIONS actions)
       WN *wn;
 
 #if !defined(TARG_PPC32)
-      wn = WN_Stid(parmType, PLOC_offset(ploc) - Formal_Save_Area_Size
-		             + Stack_Offset_Adjustment,
-		   SP_Sym, ty, actual);
+      WN_OFFSET offset = PLOC_offset(ploc) - Formal_Save_Area_Size
+		         + Stack_Offset_Adjustment;
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+      // A PARM of type char or short (rtype [IU]4, its TY the formal's
+      // own) gets the location of its 1 or 2 bytes, right-justified in
+      // the slot on a big-endian target; the store below is of the
+      // rtype's 4 bytes.  Move it back so they end where the object
+      // ends, or they run into the next slot.
+      if (Target_Byte_Sex == BIG_ENDIAN && MTYPE_is_integral(parmType) &&
+	  PLOC_size(ploc) < MTYPE_byte_size(parmType)) {
+	offset -= MTYPE_byte_size(parmType) - PLOC_size(ploc);
+	ty = MTYPE_To_TY(parmType);
+      }
+#endif
+      wn = WN_Stid(parmType, offset, SP_Sym, ty, actual);
 #else
       WN_OFFSET offset = PLOC_offset(ploc) - Formal_Save_Area_Size
 		     + Stack_Offset_Adjustment;
