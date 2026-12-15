@@ -460,6 +460,21 @@ ML_WHIRL_EMITTER::Emit(void)
       if (Trace())
 	fprintf(TFile,"----- BB%d -----\n",bb->Id());
 
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+      // A label on an EH region's start block is where branches enter
+      // the region.  Emitted inside the REGION it would let a branch skip
+      // the region start, and the next CFG would find that start
+      // unreached and delete the region with its cleanup.  Emit it just
+      // before the REGION instead.
+      STMTREP *region_label = NULL;
+      if ( bb->Kind() == BB_REGIONSTART &&
+	   RID_TYPE_eh(bb->Regioninfo()->Rid()) ) {
+	region_label = bb->Label_stmtrep();
+	if ( region_label != NULL && region_label->Live_stmt() )
+	  Gen_stmt(region_label);
+      }
+#endif
+
       // does this block mark the beginning of a region?
       if ( bb->Kind() == BB_REGIONSTART ) {
         WN *prev_wn = _wn_list.Tail();  // need to save the current tail
@@ -541,6 +556,12 @@ ML_WHIRL_EMITTER::Emit(void)
           }
         }
         
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+        if ( tmp == region_label ) {
+          bb_fisrt_stmt = FALSE;
+          continue;	// emitted before the region
+        }
+#endif
         if ( tmp->Live_stmt() )
           Gen_stmt(tmp);
 
