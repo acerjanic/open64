@@ -323,6 +323,7 @@ struct EH_RANGE {
   bool		has_call;	// ranges without calls get deleted
   bool		synthetic;	// a guard made here for a mask without one
   INT32		synth_guard;	// a mask's synthetic guard (index), or -1
+  bool		mask_fixed;	// a mask's parent is already the one it masks to
 
 // constructor
   EH_RANGE(RID * x):
@@ -338,7 +339,8 @@ struct EH_RANGE {
     adjustment(0),
     has_call(false),
     synthetic(false),
-    synth_guard(-1) {}
+    synth_guard(-1),
+    mask_fixed(false) {}
 };
 
 /* an EH_RANGE_LIST is essentially just a vector of EH_RANGE.  We
@@ -836,6 +838,10 @@ struct ADJUST_PARENT {
 };
 
 
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+static void fix_mask_parents(void);
+#endif
+
 struct SET_NUM_EH_RANGE {
   void operator()(EH_RANGE & r) {
     RID_num_eh_ranges(r.rid) = 1;  // every eh region contains 1 eh_range before flatten
@@ -852,6 +858,11 @@ EH_Prune_Range_List(void)
     range_list.erase(first, last);
     return;
   }
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+  // a mask's parent becomes the one it masks to here, while every
+  // cleanup it counts is still in the list (see fix_mask_parents)
+  fix_mask_parents();
+#endif
   for_each  (first, last, FIX_PARENT());
   std::for_each  (first, last, SET_ADJUSTMENT());
   std::for_each  (first, last, CLEAR_USED());
@@ -938,15 +949,36 @@ struct IS_CLEANUP_RANGE {
 
 struct FIX_MASK_PARENT {
   void operator()(EH_RANGE& r) {
-    if (r.kind == ehk_mask) {
+    if (r.kind == ehk_mask && !r.mask_fixed) {
       EH_RANGE_LIST_PARENT_ITER first(r.parent);
       EH_RANGE_LIST_PARENT_ITER last (NULL);
       first = std::find_if(first, last, IS_CLEANUP_RANGE());
       Is_True(first != last, ("mask region must have cleanup ancestor"));
       r.parent = (*first).parent;
+      r.mask_fixed = true;
     }
   }
 };
+
+#if defined(TARG_MIPS) && !defined(TARG_SL)
+/* IRIX: a mask turns off the nearest cleanup around it, and a mask
+ * nested in a mask the next one out (the front end nests one mask for
+ * each object a return destroys), so FIX_MASK_PARENT, from the outside
+ * in, counts cleanups up the parent chain.  Done after
+ * EH_Prune_Range_List, the count missed a cleanup whose region the
+ * global optimizer had dropped (one holding only another cleanup's
+ * region: its range never got labels and was pruned), so the masks
+ * skipped one cleanup too many and the innermost found none ("mask
+ * region must have cleanup ancestor").  The masks' parents are now set
+ * at the first pruning, on the whole list; the pruning then moves a
+ * parent it removes up to that range's parent, as for any range.
+ */
+static void
+fix_mask_parents(void)
+{
+  std::for_each(range_list.rbegin(), range_list.rend(), FIX_MASK_PARENT());
+}
+#endif
 
 struct CHANGE_MASK_OR_GUARD_TO_CLEANUP {
   void operator()(EH_RANGE& r) {
