@@ -996,7 +996,9 @@ fix_mask_ranges(void)
    * range table in reverse.  For every mask region, we follow the 
    * parent pointers till we encounter a cleanup region, then set
    * the parent to the parent of that cleanup region. Then we make
-   * a second pass and replace eh_mask by eh_cleanup.
+   * a second pass and replace eh_mask by eh_cleanup.  (On IRIX the
+   * parents were set already, at the first pruning, by
+   * fix_mask_parents; mask_fixed makes the first pass skip them.)
    */
 
   EH_RANGE_LIST::reverse_iterator rfirst(range_list.rbegin());
