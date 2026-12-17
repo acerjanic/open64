@@ -279,6 +279,23 @@ IPA_CXX_OBJS = $(IPA_CXX_SRCS:.cxx=.o)
 IPA_OBJS = $(IPA_SRCS:.c=.o)
 IPA_ALL_OBJS = $(IPA_LD_CXX_OBJS) $(IPA_LD_OBJS) $(IPA_OBJS) $(IPA_CXX_OBJS)
 
+# ipa.so compiles files be.so compiles too (these three lists), with
+# IPA's defines.  Were both copies exported, the copy a call reaches would
+# depend on the order the loader searches: glibc gives a dlopened ipa.so
+# its own, but IRIX's rld (and glibc too, when the program already holds
+# be.so) gives be.so's, and calls inside one file then cross over:
+# DST_enter_file moved ipa.so's last_file_name to the caller's DST, and
+# be.so's DST_mk_file_name used be.so's, "Illegal DST idx" in every IPA
+# link of more than one file.  Hidden, ipa.so's copies are ipa.so's alone
+# in any order.  (-Bsymbolic-functions does it for glibc only: on IRIX GNU
+# ld gives every dynamic symbol a global GOT entry, as rld wants.)
+# Current_DST and the other shared data stay be.so's.
+IPA_OWN_OBJS = $(patsubst %.cxx,%.o,$(COMMON_COM_CXX_SRCS) $(BE_COM_CXX_SRCS) \
+		 $(BE_LNO_CXX_SRCS))
+ifeq ($(BUILD_OS), LINUX)
+$(IPA_OWN_OBJS): LC++DEFS += -fvisibility=hidden
+endif
+
 # extra files to be removed with make clobber
 LDIRT = $(BE_SO) $(IPL_SO) ii_files
 
